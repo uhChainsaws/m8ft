@@ -1,0 +1,26 @@
+services:
+  new:
+    image: itzg/minecraft-server
+    tty: true
+    stdin_open: true
+    env_file: ./config/mc.env
+    volumes:
+      - ./config:/data/config
+      - ./data/new:/data
+
+  new_bkp:
+    image: itzg/mc-backup
+    env_file: ./config/bkp.env
+    environment:
+      RCON_HOST: new
+    volumes:
+      - ./data/new:/data:ro
+      - ./backups/new:/backups
+
+  router:
+    image: itzg/mc-router
+    environment:
+      MAPPING: |
+        meo.uhchainsaws.ru=new:25565
+    ports:
+      - "25565:25565"
